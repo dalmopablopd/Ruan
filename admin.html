@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Admin — ApexShocks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Syne:wght@600;700;800&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html"><span class="brand-dot"></span>APEX<span>SHOCKS</span></a><button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button><nav id="navLinks" class="nav-links"><a class="nav-link" href="index.html">Loja</a><a class="nav-link" href="cadastro.html">Cadastro</a><a class="nav-link" href="login.html">Login Lojista</a><a class="nav-link active" href="admin.html">Super Admin</a></nav></header>
+  <main class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">PAINEL GERAL DO DONO</p>
+        <h1>Todas as Lojas e Usuários</h1>
+      </div>
+      <div class="mono" id="mrrValue">MRR: R$ 0,00</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="card"><small class="muted">Total de Lojas</small><div class="kpi-value" id="kpiTotal">0</div></div>
+      <div class="card"><small class="muted">Ativas</small><div class="kpi-value" id="kpiActive">0</div></div>
+      <div class="card"><small class="muted">Em Trial (7d)</small><div class="kpi-value" id="kpiTrial">0</div></div>
+      <div class="card"><small class="muted">Bloqueadas</small><div class="kpi-value" id="kpiBlocked">0</div></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Loja</th><th>Proprietário</th><th>E-mail</th><th>Produtos</th><th>Status</th><th>Ações</th></tr>
+        </thead>
+        <tbody id="adminTbody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="store.js"></script>
+  <script>
+    function render() {
+      const state = loadState();
+      const active = state.stores.filter(s => s.status === 'active').length;
+      const trial = state.stores.filter(s => s.status === 'trial').length;
+      const blocked = state.stores.filter(s => s.status === 'blocked').length;
+
+      document.getElementById('kpiTotal').textContent = String(state.stores.length);
+      document.getElementById('kpiActive').textContent = String(active);
+      document.getElementById('kpiTrial').textContent = String(trial);
+      document.getElementById('kpiBlocked').textContent = String(blocked);
+      document.getElementById('mrrValue').textContent = 'MRR: ' + formatBRL(active * PLAN_PRICE);
+
+      const tbody = document.getElementById('adminTbody');
+      tbody.innerHTML = '';
+      state.stores.forEach(s => {
+        const tr = document.createElement('tr');
+        [s.storeName, s.ownerName, s.ownerEmail, String(s.products.length), s.status.toUpperCase()].forEach(text => {
+          const td = document.createElement('td'); td.textContent = text; tr.appendChild(td);
+        });
+        const tdAct = document.createElement('td'); tdAct.style.cssText = 'display:flex; gap:0.4rem;';
+        const toggleBtn = document.createElement('button'); toggleBtn.className = 'btn-outline'; toggleBtn.type = 'button';
+        toggleBtn.textContent = s.status === 'blocked' ? 'Ativar' : 'Bloquear';
+        toggleBtn.addEventListener('click', () => { s.status = s.status === 'blocked' ? 'active' : 'blocked'; saveState(state); render(); });
+        const openBtn = document.createElement('button'); openBtn.className = 'btn-primary'; openBtn.type = 'button'; openBtn.textContent = 'Abrir';
+        openBtn.addEventListener('click', () => { state.currentStoreId = s.id; saveState(state); window.location.href = 'lojista.html'; });
+        tdAct.append(toggleBtn, openBtn);
+        tr.appendChild(tdAct);
+        tbody.appendChild(tr);
+      });
+    }
+    render();
+  </script>
+</body>
+</html>

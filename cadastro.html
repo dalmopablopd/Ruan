@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro do Lojista — ApexShocks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Syne:wght@600;700;800&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html"><span class="brand-dot"></span>APEX<span>SHOCKS</span></a><button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button><nav id="navLinks" class="nav-links"><a class="nav-link" href="index.html">Loja</a><a class="nav-link active" href="cadastro.html">Cadastro</a><a class="nav-link" href="login.html">Login Lojista</a><a class="nav-link" href="admin.html">Super Admin</a></nav></header>
+  <main class="container">
+    <div class="grid-2">
+      <div class="card">
+        <p class="eyebrow">ONBOARDING</p>
+        <h1>Crie sua loja</h1>
+        <p class="muted" style="margin-bottom:1.3rem;">Preencha os dados abaixo. Após o cadastro, você já entra direto no seu painel para cadastrar e editar produtos.</p>
+        <form id="signupForm" class="form">
+          <label>Nome completo<input id="ownerName" type="text" placeholder="Ex: João Almeida" required /></label>
+          <label>E-mail de acesso<input id="ownerEmail" type="email" placeholder="voce@sualoja.com.br" required /></label>
+          <label>Nome da loja<input id="storeName" type="text" placeholder="Ex: Prime Amortecedores" required /></label>
+          <button type="submit" class="btn-primary full">Começar 7 Dias Grátis</button>
+        </form>
+        <p class="muted" style="margin-top:1rem; font-size:0.9rem;">Já tem conta? <a href="login.html" style="color:var(--accent); font-weight:600;">Fazer login</a></p>
+      </div>
+
+      <div class="card card-highlight">
+        <span class="badge">7 DIAS GRÁTIS</span>
+        <h2 style="margin-top:0.85rem;">Plano Único — Tudo Incluso</h2>
+        <div class="price-tag"><span id="planPrice">R$ 149,00</span><small>/mês</small></div>
+        <ul class="features">
+          <li>Loja flagship responsiva (mobile e PC)</li>
+          <li>Painel exclusivo para cadastrar e editar produtos</li>
+          <li>Frete híbrido (Correios + Entrega própria + Retirada)</li>
+          <li>Cobrança e checkout com Mercado Pago (PIX/Cartão)</li>
+          <li>Sem limites de produtos no catálogo</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <script src="store.js"></script>
+  <script>
+    document.getElementById('planPrice').textContent = formatBRL(PLAN_PRICE);
+    document.getElementById('signupForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const state = loadState();
+      const newStore = {
+        id: 's-' + Date.now(),
+        storeName: document.getElementById('storeName').value.trim(),
+        ownerName: document.getElementById('ownerName').value.trim(),
+        ownerEmail: document.getElementById('ownerEmail').value.trim().toLowerCase(),
+        status: 'trial',
+        products: []
+      };
+      state.stores.unshift(newStore);
+      state.currentStoreId = newStore.id;
+      saveState(state);
+      window.location.href = 'lojista.html';
+    });
+  </script>
+</body>
+</html>

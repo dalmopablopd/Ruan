@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel do Lojista — ApexShocks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Syne:wght@600;700;800&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-dot"></span>APEX<span>SHOCKS</span></a>
+    <button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
+    <nav id="navLinks" class="nav-links">
+      <a class="nav-link" href="index.html">Ver Loja</a>
+      <a class="nav-link active" href="lojista.html">Meu Painel</a>
+      <a class="nav-link" href="login.html">Sair</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">PAINEL DO LOJISTA</p>
+        <h1 id="storeTitle">Minha Loja</h1>
+        <p class="muted" id="storeOwner"></p>
+      </div>
+      <span id="statusBadge" class="badge">TRIAL</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="card"><small class="muted">Produtos ativos</small><div class="kpi-value" id="kpiProds">0</div></div>
+      <div class="card"><small class="muted">Estoque total</small><div class="kpi-value" id="kpiStock">0</div></div>
+      <div class="card"><small class="muted">Mensalidade</small><div class="kpi-value" id="kpiPlan">R$ 149</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <h3>Cadastrar Novo Amortecedor</h3>
+      <form id="prodForm" class="inline-form" style="margin-top:0.75rem;">
+        <input id="sku" type="text" placeholder="SKU (ex: APX-500)" required />
+        <input id="name" type="text" placeholder="Nome do produto" required />
+        <input id="fit" type="text" placeholder="Veículo compatível" required />
+        <select id="cat">
+          <option value="coilover">Coilover</option>
+          <option value="sport">Sport</option>
+          <option value="heavy-duty">4x4 Heavy</option>
+        </select>
+        <input id="price" type="number" step="0.01" placeholder="Preço (R$)" required />
+        <input id="stock" type="number" placeholder="Estoque" required />
+        <button type="submit" class="btn-primary">Salvar Produto</button>
+      </form>
+    </div>
+
+    <div id="prodList" class="grid"></div>
+  </main>
+
+  <script src="store.js"></script>
+  <script>
+    function render() {
+      const state = loadState();
+      const store = state.stores.find(s => s.id === state.currentStoreId) || state.stores[0];
+      document.getElementById('storeTitle').textContent = store.storeName;
+      document.getElementById('storeOwner').textContent = store.ownerName + ' • ' + store.ownerEmail;
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = store.status.toUpperCase();
+      badge.className = 'badge ' + (store.status === 'active' ? 'ok' : store.status === 'blocked' ? 'danger' : '');
+
+      document.getElementById('kpiProds').textContent = String(store.products.length);
+      document.getElementById('kpiStock').textContent = String(store.products.reduce((a, p) => a + Number(p.stock || 0), 0));
+      document.getElementById('kpiPlan').textContent = formatBRL(PLAN_PRICE);
+
+      const list = document.getElementById('prodList');
+      list.innerHTML = '';
+      store.products.forEach(p => {
+        const card = document.createElement('div'); card.className = 'card';
+        const meta = document.createElement('small'); meta.className = 'muted'; meta.textContent = p.sku + ' • ' + p.vehicleFit;
+        const title = document.createElement('strong'); title.textContent = p.name;
+        const price = document.createElement('div'); price.className = 'mono'; price.textContent = formatBRL(p.price) + ' • Estoque: ' + p.stock;
+        const row = document.createElement('div'); row.style.cssText = 'display:flex; gap:0.5rem; margin-top:0.5rem;';
+        const delBtn = document.createElement('button'); delBtn.className = 'btn-outline'; delBtn.type = 'button'; delBtn.textContent = 'Remover';
+        delBtn.addEventListener('click', () => {
+          store.products = store.products.filter(x => x.id !== p.id);
+          saveState(state);
+          render();
+        });
+        row.appendChild(delBtn);
+        card.append(meta, title, price, row);
+        list.appendChild(card);
+      });
+    }
+
+    document.getElementById('prodForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const state = loadState();
+      const store = state.stores.find(s => s.id === state.currentStoreId) || state.stores[0];
+      store.products.unshift({
+        id: 'p-' + Date.now(),
+        sku: document.getElementById('sku').value.trim(),
+        name: document.getElementById('name').value.trim(),
+        vehicleFit: document.getElementById('fit').value.trim(),
+        category: document.getElementById('cat').value,
+        price: Number(document.getElementById('price').value),
+        stock: Number(document.getElementById('stock').value)
+      });
+      saveState(state);
+      e.target.reset();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

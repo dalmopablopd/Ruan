@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login do Lojista — ApexShocks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Syne:wght@600;700;800&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html"><span class="brand-dot"></span>APEX<span>SHOCKS</span></a><button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button><nav id="navLinks" class="nav-links"><a class="nav-link" href="index.html">Loja</a><a class="nav-link" href="cadastro.html">Cadastro</a><a class="nav-link active" href="login.html">Login Lojista</a><a class="nav-link" href="admin.html">Super Admin</a></nav></header>
+  <main class="container" style="max-width: 520px;">
+    <div class="card">
+      <p class="eyebrow">ACESSO DO CLIENTE / LOJISTA</p>
+      <h1>Entrar na loja</h1>
+      <p class="muted" style="margin-bottom:1.3rem;">Use o e-mail cadastrado para acessar o painel da sua loja e gerenciar produtos.</p>
+      <form id="loginForm" class="form">
+        <label>E-mail<input id="loginEmail" type="email" placeholder="carlos@apexmanaus.com.br" required /></label>
+        <label>Senha (demo)<input id="loginPass" type="password" placeholder="••••••••" required /></label>
+        <button type="submit" class="btn-primary full">Entrar no Painel</button>
+      </form>
+      <p id="loginMsg" class="mono" style="margin-top:0.85rem;"></p>
+      <p class="muted" style="margin-top:1rem; font-size:0.9rem;">Ainda não criou sua loja? <a href="cadastro.html" style="color:var(--accent); font-weight:600;">Cadastre-se grátis</a></p>
+    </div>
+  </main>
+
+  <script src="store.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const state = loadState();
+      const found = state.stores.find(s => s.ownerEmail.toLowerCase() === email);
+      if (!found) {
+        document.getElementById('loginMsg').textContent = 'E-mail não encontrado na demo. Tente carlos@apexmanaus.com.br';
+        return;
+      }
+      state.currentStoreId = found.id;
+      saveState(state);
+      window.location.href = 'lojista.html';
+    });
+  </script>
+</body>
+</html>
